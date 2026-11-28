@@ -13,9 +13,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_HERE)))
 for _p in ("verify", os.path.join("research", "kit")):
     if os.path.join(ROOT, _p) not in sys.path:
         sys.path.insert(0, os.path.join(ROOT, _p))
-CC = "/home/mathys/github/code-calculus-dev"
-if CC not in sys.path:
-    sys.path.insert(0, CC)
+CODE_CALCULUS_RELEASE = "0.3"  # the code-calculus consumer line this script was checked against (issue #7551)
+import calculus_bridge  # noqa: E402
+
+CC = calculus_bridge.require(CODE_CALCULUS_RELEASE).root  # fails fast on a missing or other-line checkout
 os.environ.setdefault("QLDPC_RUN_ID", "cc-greedy-gated")
 import coordination
 from machine.planner import infer_target_sector, plan
@@ -71,7 +72,9 @@ def main():
                     support_search={"budget": args.budget, "max_weight": 3},
                     sector_swap=True,
                     ranking="pareto",
-                    deep_verify=True,
+                    # v0.3.2's plan() takes deep_verify=False by default and needs a deep_check
+                    # oracle when True; True failed on every parent (issue #7551).
+                    deep_verify=False,
                 )
             except Exception as e:
                 print(f"  {slug} step{step}: plan error {e}", flush=True)

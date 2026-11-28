@@ -78,7 +78,12 @@ import time
 # --- paths ---
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CH = os.environ.get("CH", REPO_ROOT)
-CALCULUS = os.environ.get("CALCULUS", os.path.join(os.path.dirname(REPO_ROOT), "code-calculus-dev"))
+sys.path.insert(0, os.path.join(CH, "research", "kit"))
+import calculus_bridge  # noqa: E402
+
+CODE_CALCULUS_RELEASE = "0.3"  # the code-calculus line this script was checked against (issue #7551)
+# The bridge reads CODE_CALCULUS_PATH, then the older CALCULUS, then a sibling checkout; another line is refused.
+CALCULUS = calculus_bridge.require(CODE_CALCULUS_RELEASE).root
 OUT_DIR = os.path.join(REPO_ROOT, "research", "out")
 os.makedirs(OUT_DIR, exist_ok=True)
 TARGET = os.environ.get("TARGET", "n").lower()
@@ -695,7 +700,7 @@ def main():
 
         stg = staging_dir()
     except Exception:
-        stg = "/home/mathys/scratchpad/staged"
+        stg = os.path.join(CH, "research", "candidates", "reachability-staged")  # gitignored working output
         os.makedirs(stg, exist_ok=True)
     print("staging dir:", stg, flush=True)
 
